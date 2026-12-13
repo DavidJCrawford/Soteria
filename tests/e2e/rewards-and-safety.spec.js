@@ -86,8 +86,7 @@ test('vault, profile and progress screens fit every device', async ({ page }) =>
 
 async function saveBackup(page) {
   await page.locator('[data-tab=profile]').click();
-  // Desktop browsers download the file; the share sheet path is iPad-only and can't be driven here.
-  await page.evaluate(() => { navigator.canShare = undefined; });
+  // Save is a plain download on every device, never the share sheet.
   const dl = page.waitForEvent('download');
   await page.locator('[data-act=backup]').click();
   return dl;

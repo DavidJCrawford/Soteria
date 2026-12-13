@@ -135,22 +135,14 @@ export function dayRecord(date = today()) {
   return state.days[date];
 }
 
-// Resolves true once the file has been handed over (shared or downloaded), false if you cancelled.
+// Saves the backup as an ordinary file download (to Downloads, or Files on iPad). Resolves true.
 export function exportBackup() {
-  const before = state.lastBackup;
   state.lastBackup = today();
+  save();
   const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
   const name = `soteria-backup-${(state.name || 'me').toLowerCase().replace(/[^a-z0-9]+/g, '-')}-${today()}.json`;
-  const file = new File([blob], name, { type: 'application/json' });
-  const done = (ok) => { if (!ok) state.lastBackup = before; save(); return ok; };
-  // iPad and Chromebook: the share sheet offers "Save to Files". Fall back to a download link.
-  if (navigator.canShare && navigator.canShare({ files: [file] })) {
-    return navigator.share({ files: [file], title: 'Soteria backup' })
-      .then(() => done(true))
-      .catch((err) => { if (err?.name === 'AbortError') return done(false); download(blob, name); return done(true); });
-  }
   download(blob, name);
-  return Promise.resolve(done(true));
+  return Promise.resolve(true);
 }
 
 // Whole days since the last backup, or null if there has never been one.
