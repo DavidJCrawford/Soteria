@@ -20,8 +20,13 @@ sources:
     title: The NIST PQC Project (MPTS 2026 slides, Dustin Moody)
     author: org:nist
   - id: nist-ir-8547
+    resource: https://csrc.nist.gov/pubs/ir/8547/final
+    title: "NIST IR 8547: Transition to Post-Quantum Cryptography Standards (final, October 2026)"
+    author: org:nist
+    last_modified: "2026-10-27T00:00:00Z"
+  - id: nist-ir-8547-ipd
     resource: https://csrc.nist.gov/pubs/ir/8547/ipd
-    title: "NIST IR 8547 (initial public draft): Transition to Post-Quantum Cryptography Standards"
+    title: "NIST IR 8547 (initial public draft, November 2024)"
     author: org:nist
     last_modified: "2024-11-12T00:00:00Z"
   - id: nist-sp-800-208
@@ -66,7 +71,7 @@ sources:
     last_modified: "2025-11-01T00:00:00Z"
   - id: ietf-mlkem-tls
     resource: https://datatracker.ietf.org/doc/draft-ietf-tls-ecdhe-mlkem/
-    title: Post-quantum hybrid ECDHE-MLKEM key agreement for TLS 1.3 (IETF draft)
+    title: "RFC 10024 (was draft-ietf-tls-ecdhe-mlkem): Post-quantum hybrid ECDHE-MLKEM key agreement for TLS 1.3 (August 2026)"
     author: org:ietf
 generated: { by: claude-code/claude-opus-5-5, at: "2026-12-13T00:00:00Z" }
 status: stable
@@ -117,14 +122,15 @@ Parameter sets go up in strength: ML-KEM-512/768/1024 and ML-DSA-44/65/87. The h
 
 | Who | What | When |
 | --- | --- | --- |
-| NIST (IR 8547 draft) | Quantum-vulnerable public-key algorithms deprecated, then disallowed | Deprecated after 2030, disallowed after 2035[^nist-ir-8547] |
+| NIST (IR 8547, final October 2026) | Quantum-vulnerable public-key algorithms deprecated, then disallowed | Deprecated after 2030, disallowed after 2035[^nist-ir-8547] |
+| US federal (EO 14412, OMB M-26-15) | High-value assets and high-impact systems adopt PQC | Key establishment by **31 Dec 2030**; signatures by **31 Dec 2031**; TLS 1.3 support by 2 Jan 2030[^nist-ir-8547] |
 | ASD (ISM) | Stop using traditional asymmetric cryptography (RSA, DH, ECDH, ECDSA); new crypto equipment and libraries must support ML-DSA-87, ML-KEM-1024, SHA-384/512 and AES-256 | **End of 2030**[^asd-pqc-news][^asd-pqc-planning][^ism-crypto-2506] |
 | NCSC UK | Discovery and plan; early high-priority migration; complete migration | 2028; 2031; 2035[^ncsc-uk-pqc] |
 | GCSB / NCSC NZ (NZISM) | No PQC algorithms approved yet; prepare to move off classical algorithms, possibly within 2-3 years | NZISM v3.9 (November 2025); no 2026 release found[^nzism-pqc] |
 
 Notes on certainty:
 
-- **NIST IR 8547** is still an initial public draft (November 2024); NIST's PQC project page, updated August 2026, still links only the draft and says quantum-vulnerable algorithms will be deprecated and removed by 2035, with high-risk systems moving much earlier.[^nist-ir-8547][^nist-pqc-project]
+- **NIST IR 8547** was finalised on **27 October 2026**, almost two years after the November 2024 draft.[^nist-ir-8547][^nist-ir-8547-ipd] The final keeps the draft's dates: quantum-vulnerable public-key algorithms (RSA, ECDSA and EdDSA signatures; DH, MQV, ECDH and RSA key establishment) are deprecated after 2030 and disallowed after 2035, with the 2030-2035 window meant for lower-risk systems with legacy constraints. Symmetric primitives with at least 128-bit security are believed safe; NIST's few 112-bit symmetric standards and SHA-1 in FIPS-validated modules are disallowed after 2030.[^nist-ir-8547] An earlier version of this note, written while only the draft existed, said NIST's project page still linked only the draft (August 2026).[^nist-pqc-project] See also [crypto standards](/standards/crypto-standards.md).
 - **ASD's 2030 date** is confirmed from ASD's September 2025 news item and planning guide.[^asd-pqc-news] The ISM cryptography guidelines (December 2024 and June 2025 editions, read via search excerpts because cyber.gov.au timed out) approve ML-KEM-768 and ML-KEM-1024 (preferably 1024) and ML-DSA-65 and ML-DSA-87 (preferably 87), with ML-DSA-65 not approved beyond 2030.[^ism-crypto-2412][^ism-crypto-2506] The December 2024 edition also said ML-KEM-768 would not be approved beyond 2030; that sentence was not seen in the June 2025 excerpts. ISM-1917 requires new cryptographic equipment, applications and libraries to support ML-DSA-87, ML-KEM-1024, SHA-384, SHA-512 and AES-256 by 2030, and ISM-2073 requires a PQC transition plan.[^ism-crypto-2506] The earlier "from memory" note that December 2024 approved ML-KEM-1024 and ML-DSA-87 is confirmed.
 - **NZISM**: v3.9 section 2.4 (November 2025 update) still says no post-quantum systems are approved, agencies should keep using the Chapter 17 algorithms, and agencies may need to move off classical algorithms within about 2-3 years.[^nzism-pqc] No 2026 NZISM release was found. See [NZISM](/new-zealand/nzism.md).
 
@@ -133,7 +139,7 @@ The practical reading for an ANZ vendor: **Australia's end-of-2030 date is the b
 # What good looks like in 2026
 
 - A **cryptographic inventory** (sometimes called a CBOM): every protocol, library, certificate, key, HSM and device that does public-key crypto, with owner and data lifetime.
-- **Hybrid key exchange on by default** for TLS where the stack supports it. `X25519MLKEM768` combines classical X25519 with ML-KEM-768, so you are safe if either holds.[^ietf-mlkem-tls] Current mainstream browsers, CDNs and recent OpenSSL builds support it.
+- **Hybrid key exchange on by default** for TLS where the stack supports it. `X25519MLKEM768` combines classical X25519 with ML-KEM-768, so you are safe if either holds. RFC 10024 (August 2026) standardised it as the recommended group, alongside SecP256r1MLKEM768 and SecP384r1MLKEM1024; the P-384 hybrid suits ASD's ML-KEM-1024 preference.[^ietf-mlkem-tls] Current mainstream browsers, CDNs and recent OpenSSL builds support it.
 - **Crypto agility** in new designs: algorithms and keys can be swapped by configuration or firmware update, not by hardware replacement.
 - **New roots of trust** for firmware signing planned or already using a PQC or hash-based scheme.
 - **Supplier asks** written down: PQC roadmap questions go into procurement and contracts. NCSC UK explicitly says to tell suppliers what you need by 2028.[^ncsc-uk-pqc]
@@ -148,7 +154,7 @@ The practical reading for an ANZ vendor: **Australia's end-of-2030 date is the b
 5. **Make devices agile.** Firmware update path must be able to carry new algorithms and new root keys. Budget for flash, RAM and CPU: PQC keys and signatures are much larger (an ML-DSA-87 signature is several kilobytes, versus 64 bytes for Ed25519).
 6. **Use hybrid where it's cheap**, pure PQC where a regulator or customer asks. Watch for ASD's position on hybrid versus pure.
 7. **Test interoperability** early. Large ClientHello messages have broken some middleboxes.
-8. **Track standards**: FIPS 206, HQC, IETF drafts for PQC in X.509 and TLS, and the final IR 8547.
+8. **Track standards**: FIPS 206, HQC, and IETF drafts for PQC in X.509. IR 8547 (October 2026) and the hybrid TLS RFC 10024 (August 2026) are now final.
 
 # Long-lived devices and signing roots
 
@@ -214,12 +220,13 @@ Access-control hardware such as controllers and readers is a textbook long-lived
 
 - Does the current ISM still say ML-KEM-768 is not approved beyond 2030? The December 2024 edition did; the June 2025 excerpts did not show it.
 - Does ASD accept hybrid key exchange, and does it approve SLH-DSA or LMS/XMSS for firmware signing?
-- When will NIST publish draft FIPS 206 and the HQC draft standard, and finalise IR 8547?
+- When will NIST publish draft FIPS 206 and the HQC draft standard? (IR 8547 was finalised on 27 October 2026.)
 
 [^nist-fips-203-205]: NIST releases first 3 finalized post-quantum encryption standards
 [^nist-hqc]: NIST selects HQC as fifth algorithm for post-quantum encryption
 [^nist-moody-2026]: The NIST PQC Project (MPTS 2026 slides)
-[^nist-ir-8547]: NIST IR 8547 initial public draft
+[^nist-ir-8547]: NIST IR 8547, final (27 October 2026)
+[^nist-ir-8547-ipd]: NIST IR 8547 initial public draft (November 2024)
 [^nist-sp-800-208]: NIST SP 800-208
 [^asd-pqc-news]: ASD - Stay ahead of the quantum threat with post-quantum cryptography
 [^asd-pqc-planning]: ASD - Planning for post-quantum cryptography (September 2025)
@@ -228,4 +235,4 @@ Access-control hardware such as controllers and readers is a textbook long-lived
 [^nist-pqc-project]: NIST, Post-Quantum Cryptography project page (updated 5 August 2026)
 [^ism-crypto-2412]: ASD, ISM Guidelines for cryptography (December 2024)
 [^ism-crypto-2506]: ASD, ISM Guidelines for cryptography (June 2025), including ISM-1917 and ISM-2073
-[^ietf-mlkem-tls]: IETF draft - hybrid ECDHE-MLKEM for TLS 1.3
+[^ietf-mlkem-tls]: IETF RFC 10024, hybrid ECDHE-MLKEM for TLS 1.3 (August 2026)

@@ -176,7 +176,6 @@ PCI SSC said on 8 December 2026 that it is not changing its acceptable-cryptogra
 
 - What the December 2026 ISM changed in the cryptography guidelines, including whether ML-KEM-768 and ML-DSA-65 are still approved beyond 2030.
 - **Awaiting:** draft FIPS 206 (FN-DSA) and the HQC FIPS; a 2026 NZISM release with any PQC approvals.
-- The bundle's [PQC practice note](/practices/post-quantum-cryptography.md) still describes NIST IR 8547 as a draft; it was finalised on 27 October 2026.
 
 [^fips-list]: NIST CSRC, FIPS publication listing
 [^cmvp]: NIST, Cryptographic Module Validation Program

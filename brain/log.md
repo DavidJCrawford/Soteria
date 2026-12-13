@@ -1,6 +1,7 @@
 # Soteria bundle log
 
 ## 2026-12-14
+* **Update**: [Post-quantum cryptography](/practices/post-quantum-cryptography.md) now cites the final NIST IR 8547 (27 Oct 2026, same 2030/2035 dates). It adds the US federal 2030/2031 deadlines and RFC 10024 for hybrid TLS. The draft stays as a separate source for the history. The matching flag in [crypto standards](/standards/crypto-standards.md) is removed.
 * **Update**: Brought [certifications](/career/certifications.md) in line with the qualifications research. AZ-500 retired 31 Aug 2026 and SC-500 replaced it, which changes the SC-100 prerequisites. ISC2 CC moved to an adaptive (CAT) exam on 1 Sep 2026. ISACA exams pass at 450 on the 200-800 scale. The Security+ V8 entry now treats the launch as done, not expected. OSWE and OSEP now show the US$2,199 Learn One price. The note now points to the [roadmap](/qualifications/roadmap.md) as the other study path, and both paths are kept.
 
 ## 2026-12-13
