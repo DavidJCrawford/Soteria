@@ -197,6 +197,22 @@ sources:
     resource: https://learn.microsoft.com/en-us/credentials/certifications/cybersecurity-architect-expert/
     title: Microsoft Certified Cybersecurity Architect Expert (SC-100)
     author: org:microsoft
+  - id: ms-az500
+    resource: https://learn.microsoft.com/en-us/credentials/certifications/azure-security-engineer/
+    title: Microsoft Learn, Azure Security Engineer Associate (retired)
+    author: org:microsoft
+  - id: ms-sc500
+    resource: https://learn.microsoft.com/en-us/credentials/certifications/cloud-and-ai-security-engineer-associate/
+    title: Microsoft Learn, Cloud and AI Security Engineer Associate (SC-500)
+    author: org:microsoft
+  - id: isc2-cc-update
+    resource: https://www.isc2.org/insights/2026/08/inside-the-updated-isc2-cc-exam
+    title: Inside the Updated ISC2 Certified in Cybersecurity Exam
+    author: org:isc2
+  - id: isaca-guide
+    resource: https://www.isaca.org/credentialing/-/media/fa494652c5f149289af38cef18328650.ashx
+    title: ISACA Certification Exam Candidate Guide (2026, PDF modified 7 Aug 2026)
+    author: org:isaca
     last_modified: "2026-09-21T00:00:00Z"
 generated: { by: claude-code/claude-opus-5-5, at: "2026-12-13T00:00:00Z" }
 status: stable
@@ -222,7 +238,7 @@ lesson:
 
 # Summary
 
-This note is written for a learner whose main track is **offensive security / penetration testing** (building a pen-testing career and an authorised agentic pen-testing tool), so it leads with the pen-testing ladder and treats the management/GRC certs as secondary breadth.
+This note is written for a learner whose main track is **offensive security / penetration testing** (building a pen-testing career and an authorised agentic pen-testing tool), so it leads with the pen-testing ladder and treats the management/GRC certs as secondary breadth. The [qualifications roadmap](/qualifications/roadmap.md) takes a different line: broad across all domains with an OT specialism, at 4-5 hours a week. Both are kept until you decide which comes first.
 
 Certifications do two jobs: they get you past recruiter filters, and they force structured study. They do not prove you can do the work - for offensive roles the *hands-on, report-writing* certs (OSCP, CPTS, PNPT) prove far more than multiple-choice ones. For pen-test and red-team roles in NZ/AU the default ask is **OSCP**; **CREST** accreditation matters for Australian consultancies and some government buyers; **CISSP** is still the breadth cert senior/architecture roles name. Government and consulting roles in Australia are the most cert-driven; NZ product companies care least.
 
@@ -243,8 +259,8 @@ These are ordered roughly beginner → expert. The practical ones require you to
 | **PNPT** | TCM Security | Intermediate, hands-on, AD-focused | 5-day live network exam (OSINT → AD → DC), 2 days to report, **plus a 15-min live debrief** to senior pentesters; no CTF flags[^pnpt-tcm] | US$499 incl. ~45 hrs training and one free retake; voucher valid 12 months[^pnpt-tcm] | Does not expire[^pnpt-tcm] | Excellent value; loved by practitioners for the report+debrief; lower recruiter name-recognition than OSCP. Start with PJPT if new |
 | **HTB CPTS** | Hack The Box | Intermediate, hands-on | Multi-host network via in-browser Pwnbox; reach the point threshold **and** submit a commercial-grade report. **10 days in total** to do the exam and upload the report; must first complete 100% of the Penetration Tester role path; a second attempt must start within 14 days of feedback, and only if a report was submitted for the first[^htb-cpts] | Voucher **US$210** (US$249.90 incl. VAT)[^htb-subs]; vouchers valid one year from purchase[^htb-voucher-expiry]. Or one voucher a year with the Silver Annual plan: **US$490/yr, rising to US$550/yr on 12 Oct 2026**[^htb-pricing-2026]. HTB's pricing post now describes Silver Annual (US$550) as including **two** bundled vouchers, HTB CJCA plus one Specialist certification, without saying whether CPTS counts as a Specialist voucher; check before relying on it for CPTS[^htb-pricing-2026] | **Does not expire**[^htb-certs-expiry] | Rising fast; strong report discipline; prep is the 28-module Penetration Tester path. Great OSCP alternative/complement |
 | **OSCP / OSCP+** | OffSec (PEN-200) | Core pen-test standard, practical | 24-hr hands-on exam + report | Course+Cert bundle US$1,749 (90-day lab, 1 attempt); Learn One US$2,749/yr (365-day lab, 2 attempts); in December 2026 the individual Learn One plan was shown at US$2,199/yr (20% off list), auto-renewing[^offsec-pricing] | OSCP does not expire; **OSCP+ expires 3 years from issue** unless renewed (CPEs, a recert exam, or passing OSWE/OSEP/OSWA/OSED/OSEE)[^offsec-oscp-plus][^offsec-renewal] | **The** cert NZ/AU pen-test job ads name most; with a CPSA pass by exam, an OSCP/OSCP+ from the last 3 years can be converted to CREST CRT through CREST's equivalency programme (£100 admin fee)[^crest-equivalency] |
-| **OSWE** | OffSec (WEB-300) | Advanced web/AppSec, practical | 48-hr white-box code-review + exploit exam + report | Via Learn One US$2,749/yr or Course+Cert US$1,749[^offsec-pricing] | No expiry stated on the OffSec pages checked; passing it renews an OSCP+ for 3 years[^offsec-renewal] | High for AppSec/secure-code-review roles |
-| **OSEP** | OffSec (PEN-300) | Advanced evasion / red team, practical | Hands-on exam + report | Via Learn One US$2,749/yr or Course+Cert US$1,749[^offsec-pricing] | As OSWE[^offsec-renewal] | High for red-team roles; AV/EDR bypass, lateral movement |
+| **OSWE** | OffSec (WEB-300) | Advanced web/AppSec, practical | 48-hr white-box code-review + exploit exam + report | Via Learn One (US$2,199/yr in December 2026, discounted from US$2,749) or Course+Cert US$1,749[^offsec-pricing] | No expiry stated on the OffSec pages checked; passing it renews an OSCP+ for 3 years[^offsec-renewal] | High for AppSec/secure-code-review roles |
+| **OSEP** | OffSec (PEN-300) | Advanced evasion / red team, practical | Hands-on exam + report | Via Learn One (US$2,199/yr in December 2026, discounted from US$2,749) or Course+Cert US$1,749[^offsec-pricing] | As OSWE[^offsec-renewal] | High for red-team roles; AV/EDR bypass, lateral movement |
 | **GWAPT** | GIAC (SANS SEC542) | Web app pen testing | Proctored exam | US$999 attempt; US$899 retake; US$499 renewal[^giac-pentest][^giac-pricing] | 4 years, 36 CPEs | High respect; employer usually pays (SANS course ~US$8k+) |
 | **GPEN** | GIAC (SANS SEC560) | Network pen testing | Proctored exam | US$999 attempt[^giac-pentest][^giac-pricing] | 4 years | High respect; common in AU gov/consulting |
 | **GXPN** | GIAC (SANS SEC660) | Advanced pen test & exploit writing | Proctored exam | US$999 attempt[^giac-pentest][^giac-pricing] | 4 years | Expert signal; exploit dev, advanced network attacks |
@@ -264,7 +280,7 @@ These are ordered roughly beginner → expert. The practical ones require you to
 
 | Cert | Body | Level / focus | Exam cost (US$) | Approx NZ$ | Prerequisites | Renewal | ANZ employer signal |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| CC (Certified in Cybersecurity) | ISC2 | Entry, broad | 199 (APAC)[^isc2-pricing] | ~340 | None | ISC2 CPEs + AMF | Low. Free route closed for new sign-ups on 20 May 2026; existing codes must be used by 31 Dec 2026[^isc2-1mcc-end] |
+| CC (Certified in Cybersecurity) | ISC2 | Entry, broad | 199 (APAC)[^isc2-pricing] | ~340 | None | ISC2 CPEs + AMF | Low. Free route closed for new sign-ups on 20 May 2026; existing codes must be used by 31 Dec 2026.[^isc2-1mcc-end] Adaptive (CAT) exam since 1 Sep 2026[^isc2-cc-update] |
 | Security+ | CompTIA | Entry/foundation, broad | Not listed on CompTIA's page; resellers list ~US$400 | ~680 | None | 3 years; 50 CEUs or a higher cert[^comptia-renewal] | Medium in AU (gov, defence, MSPs); low-medium in NZ |
 | CISSP | ISC2 | Senior, broad, management-leaning | 749[^isc2-pricing] | ~1,270 | 5 yrs paid work in 2+ of 8 domains[^isc2-cissp] (Associate of ISC2 if you pass without it) | 3-yr cycle, CPEs, AMF US$135/yr (one fee covers all ISC2 certs)[^isc2-amf] | **Highest.** The default ask for architect, senior consultant, security manager, and IRAP |
 | CCSP | ISC2 | Cloud security, senior | 599[^isc2-pricing] | ~1,020 | 5 yrs IT incl. cloud/security[^isc2-ccsp] | Same as CISSP | Medium-high for cloud architect roles |
@@ -280,15 +296,17 @@ These are ordered roughly beginner → expert. The practical ones require you to
 | ISO/IEC 27001 Lead Auditor | PECB, BSI, Exemplar Global | ISMS audit | As above | - | As above | As above | High for audit; IRAP Category B on ASD's web pages, but not in the June 2026 IRAP policy |
 | CCSK v5 | Cloud Security Alliance | Cloud security knowledge | 445 incl. two attempts[^ccsk] | ~760 | None | Not stated on page | Low-medium; cheap and good primer |
 | AWS Certified Security - Specialty | AWS | AWS security | 300, 170-minute exam[^aws-scs] | ~510 | AWS experience recommended | 3 years[^aws-scs] | Medium-high in AWS shops |
-| Microsoft Cybersecurity Architect Expert (SC-100) | Microsoft | Microsoft security architecture | Country-priced | - | One of: Identity & Access Admin, Security Ops Analyst, or Cloud & AI Security Engineer Associate[^ms-sc100] | Free annual online renewal[^ms-sc100] | Medium-high in Microsoft-heavy NZ gov and enterprise |
+| Microsoft Cybersecurity Architect Expert (SC-100) | Microsoft | Microsoft security architecture | Country-priced | - | One of SC-200 (Security Ops Analyst), SC-300 (Identity & Access Admin) or SC-500 (Cloud & AI Security Engineer, which replaced AZ-500)[^ms-sc100][^ms-sc500] | Free annual online renewal[^ms-sc100] | Medium-high in Microsoft-heavy NZ gov and enterprise |
 
 ## Exam details worth knowing
 
 - **CISSP**: computerised adaptive test, 100-150 items, 3 hours, pass mark 700/1000. Outline effective 15 April 2024, with domain weights from 10% (Asset Security, Software Development Security) to 16% (Security and Risk Management).[^isc2-cissp-outline]
-- **Security+**: V8 (SY0-801) was expected on or around **17 November 2026**, with more coverage of AI risk, security operations and modern environments; max 90 questions, 90 minutes, pass 750/900.[^comptia-v8] CompTIA had not published an SY0-701 retirement date when this note was first written.[^comptia-secplus] **Update (December 2026):** CompTIA's V8 page gives the launch as 17 November 2026 (English only at launch), and the V7 page now sets SY0-701 retirement at **11 June 2027** for English and 13 August 2027 for Japanese, Portuguese, Spanish and Thai.[^comptia-v8][^comptia-v7] Either version gives the same three-year certification.
+- **Security+**: V8 (SY0-801) launched on **17 November 2026** (English only at launch), with more coverage of AI risk, security operations and modern environments; max 90 questions, 90 minutes, pass 750/900.[^comptia-v8] SY0-701 retires on **11 June 2027** in English and 13 August 2027 in Japanese, Portuguese, Spanish and Thai.[^comptia-v7] Either version gives the same three-year certification. If you start now, study for V8.
+- **ISC2 CC**: a new outline took effect on **1 September 2026**, the first big update since 2022. The exam moved from linear to computerised adaptive (CAT): 100-125 items, 2 hours, pass 700/1000.[^isc2-cc-update] Older linear-exam practice tests no longer match the format.
+- **ISACA exams** (CISA, CISM, CRISC and the rest): scaled score 200-800, **pass at 450**. 800 is a perfect score, not the pass mark.[^isaca-guide]
 - **CISM**: the new exam content outline took effect on **3 November 2026**. The four domains stay, with shifted weightings and added enterprise and information security architecture content.[^isaca-cism][^isaca-cism-2026] Study from post-change material.
 - **GICSP**: 82 questions, 3 hours, 71% pass mark, proctored remotely or at Pearson VUE.[^giac-gicsp]
-- **Microsoft SC-100**: the English exam updates on 21 October 2026.[^ms-sc100]
+- **Microsoft**: **AZ-500 retired on 31 August 2026** and can no longer be earned or renewed; **SC-500** (Cloud and AI Security Engineer Associate) replaces it.[^ms-az500][^ms-sc500] SC-100 now needs one of SC-200, SC-300 or SC-500, and its English exam updated on 21 October 2026.[^ms-sc100]
 - **ISC2 retake rules**: wait 30 test-free days after a first attempt, 60 after a second, 90 after the third and later; at most 4 attempts in 12 months per certification.[^isc2-retake]
 
 # IRAP assessor pathway (Australia)
@@ -351,11 +369,15 @@ Skip CC (low signal), CEH (weak reputation among ANZ technical hiring managers),
 - eJPT and CompTIA PenTest+/Security+ standalone voucher prices: INE and CompTIA don't publish them on their certification pages (they show only "buy" buttons or bundles), so the figures above are third-party. Check the checkout price before buying.
 - Whether ISC2 accepts product management of a security product as qualifying CISSP experience - a question for ISC2 member services, not answerable from public pages.
 - A Seek job-ad count of certs named in NZ/AU pen-test and product security ads - Seek blocks automated access; do it by hand.
-- Resolved (December 2026): Security+ V8 launched 17 November 2026; SY0-701 English retires 11 June 2027.[^comptia-v8][^comptia-v7] The CISM outline change took effect 3 November 2026.[^isaca-cism-2026]
+- Resolved (December 2026): Security+ V8 launched 17 November 2026; SY0-701 English retires 11 June 2027.[^comptia-v8][^comptia-v7] The CISM outline change took effect 3 November 2026.[^isaca-cism-2026] ISC2 CC moved to CAT on 1 September 2026,[^isc2-cc-update] and Microsoft AZ-500 retired on 31 August 2026 in favour of SC-500.[^ms-az500][^ms-sc500]
 - Whether the HTB Silver Annual "Specialist" voucher covers CPTS.
 - **Awaiting:** ASD's web pages catching up with the June 2026 IRAP Category B list.
 
 [^isc2-pricing]: ISC2 Exam Pricing (Asia Pacific standard registration)
+[^isc2-cc-update]: ISC2, Inside the updated CC exam (6 Aug 2026)
+[^isaca-guide]: ISACA Certification Exam Candidate Guide (2026)
+[^ms-az500]: Microsoft Learn, Azure Security Engineer (retired 31 Aug 2026)
+[^ms-sc500]: Microsoft Learn, SC-500
 [^isc2-cissp]: ISC2 CISSP page
 [^isc2-cissp-outline]: ISC2 CISSP exam outline
 [^isc2-ccsp]: ISC2 CCSP page
