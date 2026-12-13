@@ -1,0 +1,21 @@
+# Soteria bundle log
+
+## 2026-12-13
+* **Initialization**: Seeded the Soteria knowledge bundle from the learner's earlier personal cyber brain: 94 concepts written between October and December 2026. The bundle now backs the Soteria learning site; the repo root is the site and this bundle lives in `brain/`.
+* **Update**: Re-framed [scope](/about/scope.md), [README](/README.md), [agent instructions](/CLAUDE.md) and [the website](/about/site.md) for Soteria: broad cyber security across all domains (the CISSP / NICE / CyBOK map), with offensive security, NZ/AU regulation and cyber-physical/OT as strong strands. The old Astro site is retired. [Conventions](/about/conventions.md) now list the new `qualifications/`, `bodies-of-knowledge/` and `standards/` folders.
+* **Update**: Prepared the bundle for publication. Removed all references to the learner's employer and its internal matters, and removed personal framing from the career notes (now second person or neutral). Employer-specific sections became "Relevance to physical security products", written for anyone who builds, integrates or runs physical-security and building-technology systems. Employer-specific sources and footnotes were removed. Internal team language ("squad") became "team".
+* **Verification**: Freshness re-check of every concept with `stale_after` on or before 2027-01-31:
+  * [Certifications](/career/certifications.md): CompTIA Security+ V8 launched 17 Nov 2026 (SY0-701 English retires 11 Jun 2027); new CISM exam outline from 3 Nov 2026; OffSec Learn One and HTB voucher details updated; IRAP Category B list conflict between the June 2026 policy and ASD's web page recorded. `stale_after` 2027-06-13.
+  * [Privacy Act and NDB](/australia/privacy-act-and-ndb.md): Children's Online Privacy Code registered 10 Dec 2026 (in force 12 months later); Jan–Jun 2026 NDB figures added; Tranche 2 bill still not introduced. `stale_after` 2027-06-13.
+  * [IRAP](/australia/irap.md): a recognised training provider lists IRAP course dates from Dec 2026, which conflicts with the September "enrolments paused" note; both kept, awaiting ASD confirmation. `stale_after` 2027-06-13.
+  * [Scams Prevention Framework](/australia/scams-prevention-framework.md): no change; no sector code made yet, obligations still from 31 Mar 2027. `stale_after` 2027-04-13.
+  * [Ransomware and extortion](/threats/ransomware-and-extortion.md): ASD Annual Cyber Threat Report 2025-26 figures and the first AU ransomware payment-reporting numbers added. `stale_after` 2027-06-13.
+  * [Scams and BEC](/threats/scams-and-bec.md): ASD 2025-26 cost-per-business figures added; SPF Rules 2026 commenced 1 Sep 2026. `stale_after` 2027-04-30.
+  * [Optus 2022 case](/threats/case-optus-2022.md): no judgment yet in the OAIC or ACMA cases; class-action trial still set for 7 Jun 2027. `stale_after` 2027-06-30.
+* **Note**: Some December facts rest on trade press or search excerpts because government sites (cyber.gov.au, OAIC) blocked automated reads. Each such footnote says so.
+
+## 2026-10-10 to 2026-12 (earlier personal cyber brain)
+* **Creation**: Built the bundle in OKF v0.2 format with conventions and scope. First research pass of 78 concepts across frameworks, Australia, New Zealand, threats, practices and career, then an `offensive-security/` folder (12 concepts) covering pen-testing methodology, NZ/AU authorisation law, technique domains, reporting, tooling, labs and an agentic pen-testing agent design note. 94 concepts in total.
+* **Verification**: Two fact-check passes against primary sources. Most first-pass drafts were promoted to `stable`; a few stay `draft` by choice (the learning plan and the agentic pen-testing design note) or because government sites blocked automated reads (Netsafe, PSR). Notable corrections included the Essential Eight patch tables, ISM pen-testing controls, SOCI CIRMP deadlines, NZ Crimes Act changes from 31 July 2025, and several ANZ incident case-study facts.
+* **Update**: Added the rule that pending real-world events don't keep a concept in draft (they become **Awaiting:** items with a re-check date), and a `lesson:` block on every concept (objectives, practice, self-check, next steps).
+* **Creation**: Added a private Astro site that rendered the bundle as a training-focused knowledge base. It was never published and is now replaced by Soteria.

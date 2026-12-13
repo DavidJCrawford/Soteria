@@ -1,0 +1,53 @@
+name: Deploy site
+
+# Disabled by default: this builds the site but does NOT publish until GitHub
+# Pages is turned on for the repo (Settings → Pages → Source: GitHub Actions)
+# AND this trigger is enabled. Pages cannot be made private on a personal
+# account, so publishing is a deliberate choice — see about/site.md.
+on:
+  workflow_dispatch:
+  # push:
+  #   branches: [main]
+  #   paths: ['site/**', '{frameworks,australia,new-zealand,threats,practices,offensive-security,career,about}/**/*.md']
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: site
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: site/package-lock.json
+      - name: Configure Pages
+        id: pages
+        uses: actions/configure-pages@v6
+      - run: npm ci
+      - run: npm run build
+        env:
+          BASE_PATH: ${{ steps.pages.outputs.base_path }}
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: site/dist
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5

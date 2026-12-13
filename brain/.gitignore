@@ -1,0 +1,5 @@
+# appended to repo .gitignore
+site/node_modules/
+site/dist/
+site/.astro/
+.DS_Store

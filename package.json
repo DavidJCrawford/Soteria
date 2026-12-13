@@ -1,0 +1,19 @@
+{
+  "name": "soteria",
+  "version": "1.0.0",
+  "description": "A daily-practice web app for becoming a world-class cyber security practitioner, with a sourced knowledge base behind every lesson.",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "python3 -m http.server 8767",
+    "test": "npm run test:content && npm run test:unit",
+    "test:content": "node scripts/check-content.mjs",
+    "test:unit": "TZ=Pacific/Auckland node --test 'tests/unit/*.test.js'",
+    "test:e2e": "playwright test",
+    "test:e2e:light": "playwright test --project=laptop --workers=1",
+    "test:all": "npm test && npm run test:e2e"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.0"
+  }
+}
