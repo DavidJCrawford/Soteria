@@ -1,7 +1,8 @@
 // Packet Storm: a retro shooter, played after each Rapid recall drill. Hostile packets descend in
 // formation; you are the last filter. One purge per card answered right first time clears the screen.
-// All sprites are original pixel art, drawn from the bitmaps below.
+// All sprites are original pixel art, drawn from the bitmaps below, glowing green over falling binary rain.
 import { arcadeSfx as sfx } from './sound.js';
+import { GREEN, FONT, createRain, stamp, digit, glowText, bit } from './matrix.js';
 
 const W = 480, H = 400;          // logical play area
 const P = 3;                     // screen pixels per sprite pixel
@@ -22,7 +23,7 @@ const ENEMIES = [
 const SHIP = bm(['......X......', '.....XXX.....', '.....XXX.....', '..X.XXXXX.X..', '.XXXXXXXXXXX.', 'XXXXXXXXXXXXX', 'XXX.XXXXX.XXX', 'X....XXX....X']);
 const SAUCER = bm(['....XXXXXXXX....', '..XXXXXXXXXXXX..', '.XX.XX.XX.XX.XX.', 'XXXXXXXXXXXXXXXX', '..XXX..XX..XXX..', '...X........X...']);
 
-const ROW_COLOUR = ['#f07070', '#e88a6a', '#e8c46a', '#5ee0c8', '#6ea8fe'];
+const ROW_COLOUR = ['#d4ffd4', GREEN.hot, GREEN.bright, '#2ad83a', GREEN.mid];
 const ROW_TYPE = [2, 1, 1, 0, 0];
 const ROW_POINTS = [50, 30, 30, 20, 10];
 const EW = 11 * P, EH = 8 * P, SW = 13 * P, SH = 8 * P, UW = 16 * 2.5, UH = 6 * 2.5;
@@ -30,11 +31,6 @@ const EXTRA_LIFE_EVERY = 2000, MAX_LIVES = 5;
 
 const rand = (a, b) => a + Math.random() * (b - a);
 const hit = (ax, ay, aw, ah, bx, by, bw, bh) => ax < bx + bw && ax + aw > bx && ay < by + bh && ay + ah > by;
-
-function draw(ctx, bits, x, y, colour, p = P) {
-  ctx.fillStyle = colour;
-  for (let r = 0; r < bits.length; r++) for (let c = 0; c < bits[r].length; c++) if (bits[r][c]) ctx.fillRect(x + c * p, y + r * p, p, p);
-}
 
 export function playArcade({ bombs = 0, best = 0, onEnd }) {
   const root = document.createElement('div');
@@ -71,7 +67,7 @@ export function playArcade({ bombs = 0, best = 0, onEnd }) {
   let flash = 0, shake = 0, banner = '', bannerT = 0, clearT = 0, dieT = 0;
   const keys = { left: false, right: false, fire: false };
   let touchX = null;
-  const stars = Array.from({ length: 90 }, () => ({ x: rand(0, W), y: rand(0, H), z: rand(0.3, 1), c: ['#ffffff', '#5ee0c8', '#6ea8fe', '#e8c46a', '#3d5a57'][Math.floor(rand(0, 5))] }));
+  const rain = createRain(W, H, { cell: 14, density: 0.3, glow: 0.32 });   // kept dark: the shots must stand out
 
   // ---- layout ----
   let scale = 1;
@@ -108,7 +104,7 @@ export function playArcade({ bombs = 0, best = 0, onEnd }) {
   function burst(x, y, colour, n = 14, speed = 120) {
     for (let i = 0; i < n; i++) {
       const a = rand(0, Math.PI * 2), v = rand(speed * 0.3, speed);
-      parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: rand(0.4, 0.9), c: colour, s: rand(2, 4) });
+      parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: rand(0.4, 0.9), c: colour, s: rand(7, 12), ch: bit() });
     }
   }
 
@@ -127,7 +123,7 @@ export function playArcade({ bombs = 0, best = 0, onEnd }) {
     flash = 1; shake = 0.6;
     rings.push({ x: pl.x + SW / 2, y: PY, r: 0 });
     for (const e of enemies) if (e.alive) kill(e);
-    if (saucer) { addScore(saucer.pts); burst(saucer.x + UW / 2, saucer.y, '#ffffff', 24); saucer = null; }
+    if (saucer) { addScore(saucer.pts); burst(saucer.x + UW / 2, saucer.y, GREEN.white, 24); saucer = null; }
     eShots = [];
     sfx.megabomb();
   }
@@ -137,8 +133,8 @@ export function playArcade({ bombs = 0, best = 0, onEnd }) {
     pl.inv = 2;
     shake = 0.4;
     eShots = [];
-    burst(pl.x + SW / 2, PY + SH / 2, '#5ee0c8', 30, 160);
-    burst(pl.x + SW / 2, PY + SH / 2, '#e8c46a', 20, 120);
+    burst(pl.x + SW / 2, PY + SH / 2, GREEN.hot, 30, 160);
+    burst(pl.x + SW / 2, PY + SH / 2, GREEN.white, 20, 120);
     sfx.hit();
     if (lives <= 0) { state = 'dying'; dieT = 1.4; }
   }
@@ -157,7 +153,7 @@ export function playArcade({ bombs = 0, best = 0, onEnd }) {
 
   // ---- update ----
   function update(dt) {
-    for (const s of stars) { s.y += (state === 'play' ? 40 : 15) * s.z * dt; if (s.y > H) { s.y = 0; s.x = rand(0, W); } }
+    rain.update(dt, state === 'play' ? 1 : 0.6);
     parts = parts.filter((p) => (p.life -= dt) > 0);
     for (const p of parts) { p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 60 * dt; }
     rings = rings.filter((r) => (r.r += 700 * dt) < 800);
@@ -224,7 +220,7 @@ export function playArcade({ bombs = 0, best = 0, onEnd }) {
     shots = shots.filter((s) => {
       for (const e of alive) if (e.alive && hit(s.x, s.y, 3, 10, ex(e), ey(e), EW, EH)) { kill(e); sfx.boom(); return false; }
       if (saucer && hit(s.x, s.y, 3, 10, saucer.x, saucer.y, UW, UH)) {
-        addScore(saucer.pts); burst(saucer.x + UW / 2, saucer.y + UH / 2, '#ffffff', 24);
+        addScore(saucer.pts); burst(saucer.x + UW / 2, saucer.y + UH / 2, GREEN.white, 24);
         banner = `+${saucer.pts}`; bannerT = 0.8; saucer = null; sfx.bonus(); return false;
       }
       return true;
@@ -232,60 +228,59 @@ export function playArcade({ bombs = 0, best = 0, onEnd }) {
   }
 
   // ---- render ----
-  const bg = ctx.createLinearGradient(0, 0, 0, H);
-  bg.addColorStop(0, '#04070a'); bg.addColorStop(0.6, '#061015'); bg.addColorStop(1, '#0a1c20');
   let t = 0;
   function render() {
     ctx.save();
-    ctx.fillStyle = bg;
-    ctx.fillRect(0, 0, W, H);
+    rain.draw(ctx, scale * (window.devicePixelRatio || 1));
     if (shake > 0) ctx.translate(rand(-1, 1) * shake * 10, rand(-1, 1) * shake * 10);
-    for (const s of stars) { ctx.globalAlpha = 0.4 + s.z * 0.6; ctx.fillStyle = s.c; ctx.fillRect(s.x, s.y, s.z * 2, s.z * 2); }
-    ctx.globalAlpha = 1;
 
-    // neon floor
-    const fl = ctx.createLinearGradient(0, 0, W, 0);
-    ['#f07070', '#e88a6a', '#e8c46a', '#5ee0c8', '#6ea8fe'].forEach((c, i) => fl.addColorStop(i / 4, c));
-    ctx.fillStyle = fl;
-    ctx.fillRect(0, H - 12, W, 3);
+    // firewall line along the floor
+    ctx.save();
+    ctx.shadowColor = GREEN.bright; ctx.shadowBlur = 10;
+    ctx.fillStyle = GREEN.bright;
+    ctx.fillRect(0, H - 12, W, 2);
+    ctx.restore();
 
     const frame = Math.floor(anim) % 2;
-    for (const e of enemies) if (e.alive) draw(ctx, ENEMIES[ROW_TYPE[e.r]][frame], ex(e), ey(e), ROW_COLOUR[e.r]);
-    if (saucer) draw(ctx, SAUCER, saucer.x, saucer.y, `hsl(42 ${70 + Math.sin(t * 8) * 20}% 64%)`, 2.5);
+    for (const e of enemies) if (e.alive) stamp(ctx, ENEMIES[ROW_TYPE[e.r]][frame], ex(e), ey(e), ROW_COLOUR[e.r], P);
+    if (saucer) stamp(ctx, SAUCER, saucer.x, saucer.y, Math.floor(t * 8) % 2 ? GREEN.white : GREEN.hot, 2.5, 10);
 
     if (state !== 'dying' && state !== 'over' && !(pl.inv > 0 && Math.floor(pl.inv * 12) % 2)) {
-      draw(ctx, SHIP, pl.x, PY, '#5ee0c8');
-      ctx.fillStyle = '#e8c46a';
+      stamp(ctx, SHIP, pl.x, PY, GREEN.hot, P, 9);
+      ctx.fillStyle = GREEN.white;
       ctx.fillRect(pl.x + 6 * P, PY + 1 * P, P, 2 * P);          // cockpit
-      ctx.fillStyle = `hsl(${168 + Math.sin(t * 30) * 12} 80% 70%)`;
+      ctx.fillStyle = GREEN.bright;
       ctx.fillRect(pl.x + 5 * P, PY + SH, 3 * P, rand(2, 6));      // engine flame
     }
 
-    for (const s of shots) { ctx.fillStyle = '#bff7ea'; ctx.fillRect(s.x - 1, s.y, 5, 12); ctx.fillStyle = '#ffffff'; ctx.fillRect(s.x, s.y, 3, 12); }
+    ctx.save();
+    ctx.shadowColor = GREEN.hot; ctx.shadowBlur = 8;
+    for (const s of shots) { ctx.fillStyle = GREEN.hot; ctx.fillRect(s.x - 1, s.y, 5, 12); ctx.fillStyle = GREEN.white; ctx.fillRect(s.x, s.y, 3, 12); }
+    ctx.restore();
+    // enemy shots: a falling 1 or 0, white-hot, larger and glowing, so they stand out from the dim rain
+    ctx.save();
+    ctx.font = `800 18px ${FONT}`;
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.shadowColor = GREEN.bright; ctx.shadowBlur = 12;
     for (const s of eShots) {
-      ctx.fillStyle = s.c;
-      for (let i = 0; i < 4; i++) ctx.fillRect(s.x + ((Math.floor(s.t * 14) + i) % 2 ? -2 : 2), s.y + i * 3, 3, 3);
+      const ch = Math.floor(s.t * 8 + s.x) % 2 ? '1' : '0';    // flips as it falls
+      ctx.fillStyle = GREEN.hot; ctx.fillText(ch, s.x + 1.5, s.y + 6);
+      ctx.fillStyle = GREEN.white; ctx.fillText(ch, s.x + 1.5, s.y + 6);
     }
-    for (const p of parts) { ctx.globalAlpha = Math.min(1, p.life * 2); ctx.fillStyle = p.c; ctx.fillRect(p.x, p.y, p.s, p.s); }
+    ctx.restore();
+    for (const p of parts) { ctx.globalAlpha = Math.min(1, p.life * 2); digit(ctx, p.ch, p.x, p.y, p.s, p.c); }
     ctx.globalAlpha = 1;
     for (const r of rings) {
       ctx.lineWidth = 8;
-      ctx.strokeStyle = `hsl(${168 - Math.min(r.r, 400) * 0.3} 70% 65%)`;
+      ctx.strokeStyle = r.r < 200 ? GREEN.white : GREEN.bright;
       ctx.globalAlpha = Math.max(0, 1 - r.r / 800);
       ctx.beginPath(); ctx.arc(r.x, r.y, r.r, 0, Math.PI * 2); ctx.stroke();
     }
     ctx.globalAlpha = 1;
     ctx.restore();
 
-    if (flash > 0) { ctx.fillStyle = `rgba(255,255,255,${flash})`; ctx.fillRect(0, 0, W, H); }
-    if (bannerT > 0 && state === 'play') {
-      ctx.font = 'bold 30px "Courier New", monospace';
-      ctx.textAlign = 'center';
-      ctx.fillStyle = '#000';
-      ctx.fillText(banner, W / 2 + 2, H / 2 + 2);
-      ctx.fillStyle = '#5ee0c8';
-      ctx.fillText(banner, W / 2, H / 2);
-    }
+    if (flash > 0) { ctx.fillStyle = `rgba(190,255,190,${flash})`; ctx.fillRect(0, 0, W, H); }
+    if (bannerT > 0 && state === 'play') glowText(ctx, banner, W / 2, H / 2, 30);
   }
 
   // ---- HUD ----

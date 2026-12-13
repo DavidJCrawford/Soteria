@@ -2,8 +2,10 @@
 // Tap, click or press Space to thrust up. Stalactites hang from the roof, stalagmites rise from the floor.
 // Three lives, no extras. Each crash costs a life and the run carries on after a short pause.
 // It speeds up, the gaps narrow and the rocks start to sway as she gets further.
-// All art is original pixel art drawn from the bitmaps below, in the same style as Packet Storm.
+// All art is original pixel art drawn from the bitmaps below, in the same digital-rain style as Packet Storm.
+// The rocks are columns of binary digits.
 import { arcadeSfx as sfx } from './sound.js';
+import { GREEN, FONT, createRain, stamp, digit, glowText, bit } from './matrix.js';
 
 const W = 480, H = 400;            // logical play area
 const P = 3;                       // screen pixels per sprite pixel
@@ -25,25 +27,20 @@ const SHIP = bm([
 const GEM = bm(['..X..', '.XXX.', 'XXXXX', '.XXX.', '..X..']);
 const SW = 14 * P, SH = 8 * P;
 
-// One palette per zone, cycling. Same terminal colours as Packet Storm.
+// Zone names, cycling. Each zone tints the walls a slightly different green.
 const ZONES = [
-  { rock: '#2f9e8f', hi: '#8ff0de', dark: '#0f3b36', name: 'SUBNET 10.0.0.0/8' },
-  { rock: '#3f6fb8', hi: '#a9c8ff', dark: '#13284a', name: 'THE DMZ' },
-  { rock: '#8a6bd1', hi: '#d6c7ff', dark: '#2c2150', name: 'KERNEL SPACE' },
-  { rock: '#b88a2f', hi: '#f3d98f', dark: '#46340e', name: 'AIR GAP' },
-  { rock: '#b85a4a', hi: '#ffb3a3', dark: '#47201a', name: 'HONEYPOT' },
-  { rock: '#4f8a5a', hi: '#b8f0c2', dark: '#183320', name: 'DARK FIBRE' },
+  { edge: '#39ff4a', name: 'SUBNET 10.0.0.0/8' },
+  { edge: '#7dff7d', name: 'THE DMZ' },
+  { edge: '#2ad83a', name: 'KERNEL SPACE' },
+  { edge: '#b6ffb0', name: 'AIR GAP' },
+  { edge: '#5cff8a', name: 'HONEYPOT' },
+  { edge: '#9dff3d', name: 'DARK FIBRE' },
 ];
 const PER_ZONE = 10;               // rocks passed per zone
 
 const rand = (a, b) => a + Math.random() * (b - a);
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const overlap = (a1, a2, b1, b2) => a1 < b2 && a2 > b1;
-
-function draw(ctx, bits, x, y, colour, p = P) {
-  ctx.fillStyle = colour;
-  for (let r = 0; r < bits.length; r++) for (let c = 0; c < bits[r].length; c++) if (bits[r][c]) ctx.fillRect(x + c * p, y + r * p, p, p);
-}
 
 export function playCruiser({ best = 0, onEnd }) {
   const root = document.createElement('div');
@@ -73,7 +70,7 @@ export function playCruiser({ best = 0, onEnd }) {
   let roof = [], floor = [], scroll = 0;
   let flash = 0, flashC = '255,255,255', shake = 0, banner = '', bannerT = 0, hitT = 0, dieT = 0, t = 0;
   let before = 'play';             // state to return to after a pause
-  const stars = Array.from({ length: 70 }, () => ({ x: rand(0, W), y: rand(0, H), z: rand(0.2, 1), c: ['#ffffff', '#5ee0c8', '#6ea8fe', '#e8c46a', '#3d5a57'][Math.floor(rand(0, 5))] }));
+  const rain = createRain(W, H, { density: 0.4 });
   const far = Array.from({ length: 22 }, (_, i) => ({ x: i * 26, top: rand(20, 70), bot: rand(20, 70) }));
 
   // ---- difficulty: everything tightens as more rocks are passed ----
@@ -128,7 +125,7 @@ export function playCruiser({ best = 0, onEnd }) {
   function burst(x, y, colour, n = 14, sp = 120) {
     for (let i = 0; i < n; i++) {
       const a = rand(0, Math.PI * 2), v = rand(sp * 0.3, sp);
-      parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: rand(0.4, 0.9), c: colour, s: rand(2, 4) });
+      parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: rand(0.4, 0.9), c: colour, s: rand(7, 12), ch: bit() });
     }
   }
 
@@ -137,14 +134,14 @@ export function playCruiser({ best = 0, onEnd }) {
     if (state !== 'play') return;
     ship.vy = -255;
     sfx.flap();
-    for (let i = 0; i < 4; i++) parts.push({ x: SHIP_X + 2, y: ship.y + SH / 2 + rand(-4, 4), vx: rand(-120, -60), vy: rand(-20, 40), life: 0.35, c: ['#e8c46a', '#5ee0c8', '#ffffff'][i % 3], s: 3 });
+    for (let i = 0; i < 4; i++) parts.push({ x: SHIP_X + 2, y: ship.y + SH / 2 + rand(-4, 4), vx: rand(-120, -60), vy: rand(-20, 40), life: 0.35, c: [GREEN.hot, GREEN.bright, GREEN.white][i % 3], s: 8, ch: bit() });
   }
 
   function crash() {
     lives--;
-    shake = 0.5; flash = 0.6; flashC = '255,79,120';
-    burst(SHIP_X + SW / 2, ship.y + SH / 2, '#5ee0c8', 28, 160);
-    burst(SHIP_X + SW / 2, ship.y + SH / 2, '#e8c46a', 18, 120);
+    shake = 0.5; flash = 0.6; flashC = '190,255,190';
+    burst(SHIP_X + SW / 2, ship.y + SH / 2, GREEN.hot, 28, 160);
+    burst(SHIP_X + SW / 2, ship.y + SH / 2, GREEN.white, 18, 120);
     sfx.hit();
     if (lives <= 0) { state = 'dying'; dieT = 1.3; return; }
     state = 'hit'; hitT = 0.7;
@@ -185,13 +182,13 @@ export function playCruiser({ best = 0, onEnd }) {
   function update(dt) {
     parts = parts.filter((p) => (p.life -= dt) > 0);
     for (const p of parts) { p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 80 * dt; }
+    rain.update(dt, state === 'play' ? 1 + passed / 60 : 0.6);
     flash = Math.max(0, flash - dt * 1.8);
     shake = Math.max(0, shake - dt);
     bannerT = Math.max(0, bannerT - dt);
     const moving = state === 'play' || state === 'ready' || state === 'start';
     const v = state === 'play' ? speed() : 60;
     if (moving) {
-      for (const s of stars) { s.x -= v * 0.15 * s.z * dt; if (s.x < 0) { s.x = W; s.y = rand(0, H); } }
       for (const f of far) { f.x -= v * 0.35 * dt; if (f.x < -26) { f.x += far.length * 26; f.top = rand(20, 70); f.bot = rand(20, 70); } }
     }
     if (state === 'dying') { if ((dieT -= dt) <= 0) gameOver(); return; }
@@ -224,7 +221,7 @@ export function playCruiser({ best = 0, onEnd }) {
       if (r.gem && !r.gem.got) {
         const gx = r.x + r.w / 2 - 7, gy = r.gapY - 7;
         if (overlap(SHIP_X, SHIP_X + SW, gx, gx + 15) && overlap(ship.y, ship.y + SH, gy, gy + 15)) {
-          r.gem.got = true; score += 25; sfx.gem(); burst(gx + 7, gy + 7, '#e8c46a', 12, 90);
+          r.gem.got = true; score += 25; sfx.gem(); burst(gx + 7, gy + 7, GREEN.white, 12, 90);
           banner = '+25'; bannerT = 0.6;
         }
       }
@@ -238,34 +235,67 @@ export function playCruiser({ best = 0, onEnd }) {
   }
 
   // ---- render ----
-  const bg = ctx.createLinearGradient(0, 0, 0, H);
-  bg.addColorStop(0, '#04070a'); bg.addColorStop(0.5, '#061015'); bg.addColorStop(1, '#0a1c20');
+  const DIG = 12;                  // digit pitch down a rock
 
+  // A rock is a tapering block of near-black with a bright edge, and a column of binary digits
+  // down its middle that brightens towards the tip.
   function spike(r, pal, fromTop) {
     const cx = r.x + r.w / 2;
     const tip = fromTop ? r.gapY - r.gap / 2 : r.gapY + r.gap / 2;
     const len = fromTop ? tip : H - tip;
+    ctx.fillStyle = GREEN.ink;
     for (let d = 0; d < len; d += STEP) {
       const hw = Math.max(STEP / 2, Math.round(halfW(r, d, len) / STEP) * STEP);
-      const y = fromTop ? d : H - d - STEP;
-      ctx.fillStyle = pal.rock; ctx.fillRect(cx - hw, y, hw * 2, STEP);
-      ctx.fillStyle = pal.hi; ctx.fillRect(cx - hw, y, STEP, STEP);
-      ctx.fillStyle = pal.dark; ctx.fillRect(cx + hw - STEP, y, STEP, STEP);
+      ctx.fillRect(cx - hw - 3, fromTop ? d : H - d - STEP, hw * 2 + 6, STEP);   // a dark margin keeps the rain off the edge
     }
+    ctx.save();
+    ctx.shadowColor = pal.edge; ctx.shadowBlur = 6;
+    ctx.fillStyle = pal.edge;
+    for (let d = 0, prev = null; d < len; d += STEP) {
+      const hw = Math.max(STEP / 2, Math.round(halfW(r, d, len) / STEP) * STEP);
+      const y = fromTop ? d : H - d - STEP;
+      ctx.fillRect(cx - hw, y, 2, STEP); ctx.fillRect(cx + hw - 2, y, 2, STEP);
+      if (prev !== null && prev !== hw) {               // join the steps so the outline is unbroken
+        const ly = fromTop ? y : y + STEP - 2;
+        ctx.fillRect(cx - prev, ly, prev - hw + 2, 2); ctx.fillRect(cx + hw - 2, ly, prev - hw + 2, 2);
+      }
+      prev = hw;
+    }
+    ctx.restore();
+    ctx.font = `700 ${DIG}px ${FONT}`;
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    const seed = Math.floor(r.phase * 1000);
+    for (let d = DIG / 2; d < len; d += DIG) {
+      const k = Math.floor(d / DIG);
+      const near = 1 - (len - d) / len;           // 0 at the wall, 1 at the tip
+      const y = fromTop ? d : H - d;
+      ctx.globalAlpha = 0.35 + near * 0.65;
+      ctx.fillStyle = near > 0.9 ? GREEN.white : near > 0.6 ? pal.edge : GREEN.mid;
+      ctx.fillText((seed + k * 7 + (k >> 2)) % 3 ? '1' : '0', cx, y);
+      const hw = halfW(r, d, len);
+      if (hw > DIG * 1.4) {                       // wider rocks get side columns too
+        ctx.globalAlpha *= 0.55;
+        ctx.fillStyle = GREEN.mid;
+        ctx.fillText((seed + k) % 2 ? '0' : '1', cx - DIG, y);
+        ctx.fillText((seed + k * 3) % 2 ? '1' : '0', cx + DIG, y);
+      }
+    }
+    ctx.globalAlpha = 1;
     // glowing tip
-    ctx.fillStyle = `hsl(${168 + Math.sin(t * 2 + r.phase) * 14} 70% 72%)`;
+    ctx.save();
+    ctx.shadowColor = pal.edge; ctx.shadowBlur = 12;
+    ctx.fillStyle = Math.sin(t * 6 + r.phase) > 0 ? GREEN.white : pal.edge;
     ctx.fillRect(cx - STEP / 2, fromTop ? tip - STEP : tip, STEP, STEP);
+    ctx.restore();
   }
 
   function render() {
     const pal = ZONES[zone % ZONES.length];
     ctx.save();
-    ctx.fillStyle = bg;
-    ctx.fillRect(0, 0, W, H);
+    rain.draw(ctx, scale * (window.devicePixelRatio || 1));
     if (shake > 0) ctx.translate(rand(-1, 1) * shake * 10, rand(-1, 1) * shake * 10);
-    for (const s of stars) { ctx.globalAlpha = 0.3 + s.z * 0.5; ctx.fillStyle = s.c; ctx.fillRect(s.x, s.y, s.z * 2, s.z * 2); }
-    ctx.globalAlpha = 0.35;
-    ctx.fillStyle = pal.dark;
+    ctx.globalAlpha = 0.5;
+    ctx.fillStyle = '#021006';
     for (const f of far) { ctx.fillRect(f.x, 0, 26, f.top); ctx.fillRect(f.x, H - f.bot, 26, f.bot); }
     ctx.globalAlpha = 1;
 
@@ -273,14 +303,36 @@ export function playCruiser({ best = 0, onEnd }) {
 
     // roof and floor
     const off = scroll % SEG, start = Math.floor(scroll / SEG);
+    ctx.save();
     for (let i = 0; i * SEG - off < W + SEG; i++) {
       const x = i * SEG - off, rh = roof[start + i] ?? 24, fh = floor[start + i] ?? 24;
-      ctx.fillStyle = pal.dark; ctx.fillRect(x, 0, SEG, rh); ctx.fillRect(x, H - fh, SEG, fh);
-      ctx.fillStyle = pal.rock; ctx.fillRect(x, rh - 4, SEG, 4); ctx.fillRect(x, H - fh, SEG, 4);
+      ctx.fillStyle = GREEN.ink; ctx.fillRect(x, 0, SEG, rh); ctx.fillRect(x, H - fh, SEG, fh);
     }
+    // a column of digits in each wall segment, brightest at the cave surface and fading into the rock
+    ctx.font = `700 ${DIG}px ${FONT}`;
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    for (let i = 0; i * SEG - off < W + SEG; i++) {
+      const x = i * SEG - off + SEG / 2, seg = start + i, rh = roof[seg] ?? 24, fh = floor[seg] ?? 24;
+      for (const [h, top] of [[rh, true], [fh, false]]) {
+        for (let k = 0; (k + 1) * DIG <= h - 3; k++) {
+          const y = top ? rh - 3 - DIG / 2 - k * DIG : H - fh + 3 + DIG / 2 + k * DIG;
+          ctx.globalAlpha = Math.max(0.18, 0.85 - k * 0.22);
+          ctx.fillStyle = k === 0 ? pal.edge : GREEN.mid;
+          ctx.fillText((seg * 7 + k * 3 + (top ? 1 : 0) + (seg >> 2)) % 3 ? '1' : '0', x, y);
+        }
+      }
+    }
+    ctx.globalAlpha = 1;
+    ctx.shadowColor = pal.edge; ctx.shadowBlur = 8;
+    ctx.fillStyle = pal.edge;
+    for (let i = 0; i * SEG - off < W + SEG; i++) {
+      const x = i * SEG - off, rh = roof[start + i] ?? 24, fh = floor[start + i] ?? 24;
+      ctx.fillRect(x, rh - 2, SEG, 2); ctx.fillRect(x, H - fh, SEG, 2);
+    }
+    ctx.restore();
 
     // gems
-    for (const r of rocks) if (r.gem && !r.gem.got) draw(ctx, GEM, r.x + r.w / 2 - 7, r.gapY - 7 + Math.sin(t * 5 + r.phase) * 3, `hsl(${45 + Math.sin(t * 4) * 8} 75% ${62 + Math.sin(t * 6) * 10}%)`);
+    for (const r of rocks) if (r.gem && !r.gem.got) stamp(ctx, GEM, r.x + r.w / 2 - 7, r.gapY - 7 + Math.sin(t * 5 + r.phase) * 3, Math.sin(t * 6) > 0 ? GREEN.white : GREEN.hot, P, 12);
 
     // ship
     if (state !== 'dying' && state !== 'over' && state !== 'hit' && !(ship.inv > 0 && Math.floor(ship.inv * 12) % 2)) {
@@ -289,28 +341,21 @@ export function playCruiser({ best = 0, onEnd }) {
       ctx.translate(SHIP_X + SW / 2, ship.y + SH / 2);
       ctx.rotate(tilt);
       ctx.translate(-SW / 2, -SH / 2);
-      ctx.fillStyle = `hsl(${168 + Math.sin(t * 30) * 12} 80% 70%)`;
+      ctx.fillStyle = GREEN.bright;
       ctx.fillRect(-rand(4, 12), 3 * P, rand(4, 12), 2 * P);                // engine flame
-      draw(ctx, SHIP, 0, 0, '#5ee0c8');
-      ctx.fillStyle = '#e8c46a'; ctx.fillRect(9 * P, 3 * P, 2 * P, P);      // cockpit
-      ctx.fillStyle = '#f07070'; ctx.fillRect(13 * P, 4 * P, P, P);         // nose light
+      stamp(ctx, SHIP, 0, 0, GREEN.hot, P, 9);
+      ctx.fillStyle = GREEN.white; ctx.fillRect(9 * P, 3 * P, 2 * P, P);    // cockpit
+      ctx.fillRect(13 * P, 4 * P, P, P);                                    // nose light
       ctx.restore();
     }
 
-    for (const p of parts) { ctx.globalAlpha = Math.min(1, p.life * 2); ctx.fillStyle = p.c; ctx.fillRect(p.x, p.y, p.s, p.s); }
+    for (const p of parts) { ctx.globalAlpha = Math.min(1, p.life * 2); digit(ctx, p.ch, p.x, p.y, p.s, p.c); }
     ctx.globalAlpha = 1;
     ctx.restore();
 
-    if (flash > 0) { ctx.fillStyle = `rgba(${flashC},${flash * 0.6})`; ctx.fillRect(0, 0, W, H); }
+    if (flash > 0) { ctx.fillStyle = `rgba(${flashC},${flash * 0.35})`; ctx.fillRect(0, 0, W, H); }
     const text = state === 'ready' ? 'TAP TO FLY' : state === 'hit' ? `${lives} ${lives === 1 ? 'LIFE' : 'LIVES'} LEFT` : bannerT > 0 && state === 'play' ? banner : '';
-    if (text) {
-      ctx.font = `bold ${text.length > 16 ? 22 : 30}px "Courier New", monospace`;
-      ctx.textAlign = 'center';
-      ctx.fillStyle = '#000';
-      ctx.fillText(text, W / 2 + 2, H / 2 - 58);
-      ctx.fillStyle = '#5ee0c8';
-      ctx.fillText(text, W / 2, H / 2 - 60);
-    }
+    if (text) glowText(ctx, text, W / 2, H / 2 - 60, text.length > 16 ? 22 : 30);
   }
 
   // ---- HUD ----
