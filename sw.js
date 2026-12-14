@@ -2,7 +2,7 @@
 // Every GitHub Pages site of this account shares one origin, and so one set of caches. Name ours with
 // a prefix and only ever delete our own old versions.
 const PREFIX = 'soteria-';
-const CACHE = PREFIX + 'v3';
+const CACHE = PREFIX + 'v4';
 const CORE = ['./', 'index.html', 'css/style.css', 'js/app.js', 'js/store.js', 'js/game.js', 'js/learn.js', 'js/recall.js', 'js/sound.js', 'js/skills.js', 'js/certs.js', 'js/cases.js', 'js/util.js', 'js/songs.js', 'js/arcade.js', 'js/cruiser.js', 'js/matrix.js', 'js/device.js', 'js/content/u1-foundations.js', 'js/content/u2-practitioner.js', 'js/content/u3-professional.js', 'js/content/u4-specialist.js', 'js/content/u5-expert.js', 'js/content/recall.js', 'assets/icon.svg', 'assets/icon-180.png', 'assets/icon-192.png', 'assets/icon-512.png', 'assets/favicon-32.png', 'assets/favicon-16.png', 'manifest.webmanifest'];
 
 self.addEventListener('install', (e) => {

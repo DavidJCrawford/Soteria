@@ -35,13 +35,14 @@ export const STICKERS = [
     ['seal', 'ΣΩ', 'Seal of Soteria']].map(([id, code, name]) => ({ id, code, name, rarity: 'legendary' })),
 ];
 export const PRICE = { common: 60, rare: 140, epic: 280, legendary: 600 };
-export const RARITY_COLOUR = { common: '#7cc4b8', rare: '#7aa7f0', epic: '#b996f0', legendary: '#d9b25f' };
+// Rarity climbs from sand to yellow to orange to red, in step with the classification.
+export const RARITY_COLOUR = { common: '#c9b89c', rare: '#f0c75a', epic: '#f2873a', legendary: '#e5483f' };
 export const RARITY_LABEL = { common: 'Restricted', rare: 'Confidential', epic: 'Secret', legendary: 'Top Secret' };
 
 // Themes change the accent colours, and dark or light base.
 export const THEMES = [
-  { id: 'nightops', name: 'Night Ops', price: 0, mode: 'dark', accent: '#5cc8b8', accent2: '#d9b25f' },
-  { id: 'paper', name: 'Paper', price: 0, mode: 'light', accent: '#1f6f78', accent2: '#a8562e' },
+  { id: 'nightops', name: 'Night Ops', price: 0, mode: 'dark', accent: '#f2873a', accent2: '#e6cc98' },
+  { id: 'paper', name: 'Paper', price: 0, mode: 'light', accent: '#c45a17', accent2: '#8a6a2c' },
   { id: 'phosphor', name: 'Phosphor', price: 300, mode: 'dark', accent: '#5ee08a', accent2: '#b6e35a' },
   { id: 'amber', name: 'Amber Terminal', price: 300, mode: 'dark', accent: '#f0a53a', accent2: '#e0743a' },
   { id: 'glacier', name: 'Glacier', price: 300, mode: 'light', accent: '#2f62d8', accent2: '#0f8fb8' },
