@@ -81,7 +81,7 @@ function applyTheme() {
   root.style.setProperty('--accent', t.accent);
   root.style.setProperty('--accent2', t.accent2);
   root.dataset.mode = t.mode;
-  document.querySelector('meta[name=theme-color]')?.setAttribute('content', t.mode === 'light' ? '#f4f1ea' : '#0b0f14');
+  document.querySelector('meta[name=theme-color]')?.setAttribute('content', '#0b0b0a');
 }
 function toast(msg) {
   const el = document.createElement('div');

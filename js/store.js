@@ -20,7 +20,8 @@ function blank() {
     skills: {},            // skillId -> { level 0..3, attempts, correct, recent: [1,0,...], last, due }
     facts: {},             // recall card id -> { seen, wrong, ms }
     collection: [],        // collectible ids owned
-    equipped: { theme: 'nightops', char: null, song: 'handshake' },
+    equipped: { theme: 'paper', char: null, song: 'handshake' },
+    look: 2,               // style generation: 2 = the portfolio look (light by default)
     quests: { date: null, list: [] },
     placementDone: false,
     startUnit: null,       // where the placement check started you, e.g. 'u2'
@@ -80,7 +81,9 @@ export function sanitise(data) {
     })),
     facts: entries(d.facts, (k) => ID.test(k), (x) => ({ seen: int(x.seen), wrong: int(x.wrong), ms: int(x.ms, 0, 0, 60000) })),
     collection: ids(d.collection),
-    equipped: { theme: id(eq.theme, b.equipped.theme), char: id(eq.char, null), song: id(eq.song, b.equipped.song) },
+    // Saves from before the portfolio look still say Night Ops only because it was the default: move them to Paper once.
+    equipped: { theme: int(d.look) < 2 && eq.theme === 'nightops' ? 'paper' : id(eq.theme, b.equipped.theme), char: id(eq.char, null), song: id(eq.song, b.equipped.song) },
+    look: 2,
     quests: {
       date: date(q.date), v: int(q.v),
       list: Array.isArray(q.list) ? q.list.filter((x) => x && id(x.kind)).map((x) => ({

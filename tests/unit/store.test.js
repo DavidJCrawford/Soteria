@@ -15,7 +15,7 @@ test('create() starts a complete blank profile and saves it', () => {
   assert.equal(p.version, 1);
   assert.equal(p.xp, 0);
   assert.equal(p.dailyGoal, 200);
-  assert.deepEqual(p.equipped, { theme: 'nightops', char: null, song: 'handshake' });
+  assert.deepEqual(p.equipped, { theme: 'paper', char: null, song: 'handshake' });
   assert.deepEqual(p.arcade, { best: 0, plays: 0 });
   assert.deepEqual(p.cruiser, { best: 0, plays: 0, day: null });
   assert.equal(p.lastBackup, null);
@@ -110,7 +110,7 @@ test('sanitise() strips HTML and wrong types from every field', () => {
   assert.equal(p.notes, 0);
   assert.equal(p.dailyGoal, 200);
   assert.deepEqual(p.streak, { count: 0, last: null, best: 4, freezes: 3 });
-  assert.equal(p.equipped.theme, 'nightops');
+  assert.equal(p.equipped.theme, 'paper');
   assert.equal(p.equipped.char, null);
   assert.equal(p.equipped.song, 'handshake');
   assert.equal(p.quests.list.length, 1);
@@ -148,4 +148,10 @@ test('a restore can be undone', async () => {
   assert.equal(store.canUndoRestore(), true);
   assert.equal(store.undoRestore().xp, 77);
   assert.equal(store.canUndoRestore(), false);
+});
+
+test('sanitise() moves old default Night Ops saves to Paper once, then respects the choice', () => {
+  assert.equal(store.sanitise({ name: 'A', equipped: { theme: 'nightops' } }).equipped.theme, 'paper');
+  assert.equal(store.sanitise({ name: 'A', look: 2, equipped: { theme: 'nightops' } }).equipped.theme, 'nightops');
+  assert.equal(store.sanitise({ name: 'A', equipped: { theme: 'glacier' } }).equipped.theme, 'glacier');
 });

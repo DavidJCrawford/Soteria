@@ -13,7 +13,7 @@ The name is the Greek goddess and idea of safety and deliverance (Σωτηρία
 - **Exam-shaped judgement.** Difficulty climbs from recall, to application, to "BEST / FIRST / MOST likely" scenario questions in the style of CISSP, CISM and Security+.
 - **Sourced depth.** Each lesson links to a note in the brain (`brain/`), an OKF knowledge base where every claim carries a source.
 - **Broad, with a specialism.** Every domain in the CISSP, NICE and CyBOK maps, with cyber-physical security and OT as one strong strand and a New Zealand and Australian lens.
-- **Fun still matters.** Rewards, a vault to fill and two arcade games keep the habit going. The look is adult and calm, not childish.
+- **Fun still matters.** Rewards, a vault to fill and two arcade games keep the habit going. The look is adult and calm, not childish, and matches the portfolio site it belongs to: off-white blocks on white, black header and tab bars, one red-orange accent, Inter, Newsreader and IBM Plex Mono.
 - **Private by design.** No accounts, no analytics. Progress stays on the device; backups are files you keep.
 
 ## Curriculum
@@ -52,7 +52,7 @@ Goals: Light 100 XP (about 10 minutes), Steady 200 (about 20), Committed 300 (ab
 | Insignia (48) | Dropped after lessons; or bought sealed by classification |
 | Case files (14) | Milestones: lessons, stars, streak, rank, mastering a level |
 | Soundtracks (12) | Free, bought, or milestones |
-| Themes (10) | Two free (Night Ops dark, Paper light), the rest bought |
+| Themes (10) | Two free (Paper light, the default, and Night Ops dark), the rest bought |
 | Packet Storm | After every Rapid recall, with one purge per card right first time |
 | Dark Fibre | Once a day after meeting the daily goal |
 
