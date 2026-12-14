@@ -54,9 +54,10 @@ No build step: it is plain HTML, CSS and JavaScript modules.
 
 ```bash
 npm install
-npm test                 # content checker and 60 unit tests, in seconds
-npm run test:e2e:light   # 18 browser tests in Chromium, one worker
-npm run test:e2e         # the same on laptop, iPad and iPhone (CI runs this)
+npm test                 # content checker and 61 unit tests, in seconds
+npm run test:e2e:light   # 20 browser tests in Chromium, one worker
+npm run test:e2e         # the same with parallel workers (CI runs this)
+npm run test:e2e:devices # the same on iPad and iPhone WebKit, now and then
 ```
 
 ## Docs

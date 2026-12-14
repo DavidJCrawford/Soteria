@@ -1,6 +1,7 @@
-// End-to-end regression tests: the real app in real browser engines.
-// Chromium on a laptop screen, WebKit (Safari's engine) on an iPad and an iPhone.
-// Locally, run one project with one worker to keep memory use low:  npm run test:e2e:light
+// End-to-end regression tests: the real app in a real browser.
+// CI and the default run use Chromium on a laptop screen. The iPad and iPhone projects
+// (WebKit, Safari's engine) are there for an occasional check:  npm run test:e2e:devices
+// Locally, keep memory low with one worker:  npm run test:e2e:light
 import { defineConfig, devices } from '@playwright/test';
 
 const PORT = 8768;

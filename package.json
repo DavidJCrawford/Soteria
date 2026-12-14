@@ -9,7 +9,8 @@
     "test": "npm run test:content && npm run test:unit",
     "test:content": "node scripts/check-content.mjs",
     "test:unit": "TZ=Pacific/Auckland node --test 'tests/unit/*.test.js'",
-    "test:e2e": "playwright test",
+    "test:e2e": "playwright test --project=laptop",
+    "test:e2e:devices": "playwright test --project=ipad --project=iphone --workers=1",
     "test:e2e:light": "playwright test --project=laptop --workers=1",
     "test:all": "npm test && npm run test:e2e"
   },

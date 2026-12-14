@@ -8,7 +8,7 @@ on:
 jobs:
   test:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -18,13 +18,26 @@ jobs:
       - run: npm ci
       - name: Content checks and unit tests
         run: npm test
-      - name: Install browsers
-        run: npx playwright install --with-deps chromium webkit
-      - name: End-to-end tests (laptop, iPad, iPhone)
+      # One browser is enough for a static study site. Cache it by Playwright version so
+      # most runs skip the download; a cold install gets a short timeout so a hang fails fast.
+      - name: Playwright version
+        id: pw
+        run: echo "version=$(node -p "require('@playwright/test/package.json').version")" >> "$GITHUB_OUTPUT"
+      - name: Cache browser
+        id: browsers
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-chromium-${{ steps.pw.outputs.version }}
+      - name: Install browser
+        if: steps.browsers.outputs.cache-hit != 'true'
+        timeout-minutes: 4
+        run: npx playwright install --with-deps chromium
+      - name: End-to-end tests (laptop, Chromium)
         run: npm run test:e2e
       - uses: actions/upload-artifact@v4
         if: failure()
         with:
           name: playwright-report
           path: playwright-report/
-          retention-days: 14
+          retention-days: 7

@@ -92,11 +92,12 @@ Both are original pixel art drawn from bitmaps in the source, in the app's termi
 | Command | What it runs | Cost |
 | --- | --- | --- |
 | `npm run test:content` | The question bank checker | Seconds |
-| `npm run test:unit` | 60 Node unit tests (store, game, learn, content, util) | Seconds |
-| `npm run test:e2e:light` | 18 Playwright tests in Chromium, one worker | About 20 seconds |
-| `npm run test:e2e` | The same 18 tests on laptop Chromium, iPad and iPhone WebKit | Heavy: leave it to CI |
+| `npm run test:unit` | 61 Node unit tests (store, game, learn, content, util) | Seconds |
+| `npm run test:e2e:light` | 20 Playwright tests in laptop Chromium, one worker | About 20 seconds |
+| `npm run test:e2e` | The same 20 tests with parallel workers (what CI runs) | About 20 seconds |
+| `npm run test:e2e:devices` | The same tests on iPad and iPhone WebKit | Occasional: run it after layout changes for small screens |
 
-The end-to-end tests load the app with `?e2e`, which exposes `window.__soteria` (only on localhost) so a test can find the right or a wrong option. CI (`.github/workflows/test.yml`) runs everything on every push.
+The end-to-end tests load the app with `?e2e`, which exposes `window.__soteria` (only on localhost) so a test can find the right or a wrong option. CI (`.github/workflows/test.yml`) runs the content check, the unit tests and the laptop Chromium tests on every push. It caches the browser, so most runs skip the download. The WebKit device runs are left out of CI on purpose: for a static study site they cost more than they catch.
 
 ## Recipes
 
