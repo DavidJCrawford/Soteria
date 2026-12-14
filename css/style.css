@@ -485,11 +485,15 @@ h3 { font-size: 16px; font-weight: 600; }
 .choice.sel .key-l { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
 .choice.right .key-l { background: var(--good); color: var(--on-accent); border-color: var(--good); }
 .choice.wrong .key-l { background: var(--bad); color: #fff; border-color: var(--bad); }
+.choice.idk { margin-top: 6px; border-style: dashed; background: transparent; color: var(--ink-soft); }
+.choice.idk.sel { color: var(--ink); }
 .choice-t { flex: 1; min-width: 0; }
 
 .lesson-foot { position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; border-top: 1px solid var(--line); background: color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); padding: 14px 24px calc(14px + var(--safe-b)); }
 .lesson-foot.good { background: color-mix(in srgb, var(--good) 12%, var(--bg)); border-top-color: color-mix(in srgb, var(--good) 40%, transparent); }
 .lesson-foot.bad { background: color-mix(in srgb, var(--bad) 10%, var(--bg)); border-top-color: color-mix(in srgb, var(--bad) 40%, transparent); }
+.lesson-foot.idk { background: var(--card); border-top-color: var(--line2); }
+.idk .fb-icon { background: var(--card2); color: var(--ink); border: 1px solid var(--line2); font: 600 18px var(--mono); }
 .foot-in { max-width: 1052px; margin: 0 auto; display: flex; align-items: center; gap: 16px; }
 .foot-btn { min-width: 160px; }
 .fb-icon { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; flex: none; align-self: flex-start; }
@@ -505,8 +509,8 @@ h3 { font-size: 16px; font-weight: 600; }
   .lesson { padding: calc(10px + var(--safe-t)) 14px 0; }
   .qleft { padding: 18px; } .qtext { font-size: 20px; } .recall-q { font-size: 24px; }
   .lesson-foot { padding: 12px 14px calc(12px + var(--safe-b)); }
-  .lesson-foot.good .foot-in, .lesson-foot.bad .foot-in { flex-wrap: wrap; }
-  .lesson-foot.good .foot-btn, .lesson-foot.bad .foot-btn { width: 100%; }
+  .lesson-foot.good .foot-in, .lesson-foot.bad .foot-in, .lesson-foot.idk .foot-in { flex-wrap: wrap; }
+  .lesson-foot.good .foot-btn, .lesson-foot.bad .foot-btn, .lesson-foot.idk .foot-btn { width: 100%; }
   .foot-btn { min-width: 120px; }
   .choice { padding: 13px 14px; font-size: 15.5px; }
 }

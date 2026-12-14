@@ -19,6 +19,8 @@ let tab = 'learn';
 let lesson = null;   // active lesson state
 
 const PRAISE = ['Correct.', 'Exactly right.', 'Well reasoned.', 'Spot on.', 'Clean answer.', 'Textbook.', 'Confirmed.', 'Ka pai.'];
+// Placement only: an honest "I don't know" scores as a miss, so a lucky guess can't place you too high.
+const IDK = '__idk__';
 const ENCOURAGE = ['Not quite. Here is the reasoning.', 'Close. Read why.', 'Not this time.', 'Worth another look.'];
 const CHEER = [
   'Twenty focused minutes a day compounds.',
@@ -216,7 +218,7 @@ function askPlacement(first) {
   modal(`<div class="stack">
     <span class="pf-icon">${ic('compass')}</span>
     <h2>${first ? 'Find your starting level?' : 'Placement check'}</h2>
-    <p class="muted">Six questions from Foundations. Get four right and it moves up to the next level, all the way to Expert. It stops when the questions get too hard, so guess freely rather than look things up. It takes 6 to 30 questions.</p>
+    <p class="muted">Six questions from Foundations. Get four right and it moves up to the next level, all the way to Expert. It stops when the questions get too hard. If you don't know an answer, choose <b>I don’t know</b> rather than guessing: a lucky guess could start you too high. Don't look things up. It takes 6 to 30 questions.</p>
     <button class="btn wide" data-m="go">Start the check</button>
     <button class="btn ghost wide" data-m="skip">${first ? 'Skip, start at Foundations' : 'Not now'}</button>
   </div>`, (el, close) => {
@@ -839,6 +841,7 @@ function renderLesson() {
   const progress = (L.i / total) * 100;
   const fb = L.phase === 'feedback';
   const ok = L.lastOk;
+  const idk = fb && L.sel === IDK;
   const sk = skillById(q.skill);
   const tag = q.tag || (sk ? `${sk.title}` : L.title);
 
@@ -847,14 +850,14 @@ function renderLesson() {
     <div class="qtext">${q.prompt}</div>
     ${L.showHint && !fb ? `<div class="hint"><b>${ic('hint')} Hint</b> ${q.hint}</div>` : ''}
   </div>`;
-  const right = `<div class="qright"><div class="choices">${q.choices.map((c, i) => `<button class="choice ${L.sel === c ? 'sel' : ''} ${fb && c === q.answer ? 'right' : ''} ${fb && !ok && L.sel === c ? 'wrong' : ''}" data-choice="${h(c)}" ${fb ? 'tabindex="-1"' : ''}><span class="key-l">${'ABCD'[i]}</span><span class="choice-t">${c}</span></button>`).join('')}</div></div>`;
+  const right = `<div class="qright"><div class="choices">${q.choices.map((c, i) => `<button class="choice ${L.sel === c ? 'sel' : ''} ${fb && c === q.answer ? 'right' : ''} ${fb && !ok && L.sel === c ? 'wrong' : ''}" data-choice="${h(c)}" ${fb ? 'tabindex="-1"' : ''}><span class="key-l">${'ABCD'[i]}</span><span class="choice-t">${c}</span></button>`).join('')}${L.mode === 'placement' ? `<button class="choice idk ${L.sel === IDK ? 'sel' : ''}" data-choice="${IDK}" ${fb ? 'tabindex="-1"' : ''}><span class="key-l">?</span><span class="choice-t">I don’t know</span></button>` : ''}</div></div>`;
 
   const foot = fb
-    ? `<div class="lesson-foot ${ok ? 'good' : 'bad'}"><div class="foot-in">
-        <span class="fb-icon">${ic(ok ? 'check' : 'cross')}</span>
+    ? `<div class="lesson-foot ${ok ? 'good' : idk ? 'idk' : 'bad'}"><div class="foot-in">
+        <span class="fb-icon">${idk ? '?' : ic(ok ? 'check' : 'cross')}</span>
         <div class="feedback"><h3>${h(L.praise)}</h3>
         <div class="explain">${ok ? '' : `<div class="fb-answer">Answer: <b>${q.answer}</b></div>`}${q.explain || ''}</div></div>
-        <button class="btn ${ok ? 'good' : 'bad'} foot-btn" id="cont">Continue</button></div></div>`
+        <button class="btn ${ok ? 'good' : idk ? '' : 'bad'} foot-btn" id="cont">Continue</button></div></div>`
     : `<div class="lesson-foot"><div class="foot-in">${q.hint ? `<button class="btn ghost sm hintbtn" id="hint" ${L.showHint ? 'disabled' : ''}>${ic('hint')} Hint</button>` : ''}<div class="grow"></div><button class="btn foot-btn" id="check" ${L.sel == null ? 'disabled' : ''}>Check</button></div></div>`;
 
   $app.innerHTML = `<div class="lesson">
@@ -910,8 +913,8 @@ function check() {
     if (L.combo > 0 && L.combo % 5 === 0) sfx.combo(); else sfx.correct();
   } else {
     L.combo = 0;
-    L.praise = pick(ENCOURAGE);
-    sfx.wrong();
+    if (L.sel === IDK) { L.praise = 'No problem. Here is the answer.'; sfx.tap(); }
+    else { L.praise = pick(ENCOURAGE); sfx.wrong(); }
     // Re-ask at the end (not in placement): the same card in a drill, a fresh question on the same skill in a lesson.
     if (first && L.mode !== 'placement' && L.retries < 4) {
       const sk = skillById(q.skill);
@@ -1067,7 +1070,7 @@ function blasterCard(L) {
     <button class="btn" id="blast">Play ${ic('play')}</button></div>`;
 }
 
-// Keyboard: 1-4 or A-D choose, Enter checks and continues.
+// Keyboard: 1-4 or A-D choose (5 or ? is "I don't know" in placement), Enter checks and continues.
 document.addEventListener('keydown', (e) => {
   if (!lesson || lesson.phase === 'done' || document.querySelector('.arcade, .modal-back')) return;
   if (lesson.phase === 'brief') { if (e.key === 'Enter') begin(); return; }
@@ -1076,6 +1079,7 @@ document.addEventListener('keydown', (e) => {
   const k = e.key.toLowerCase();
   const i = /^[1-4]$/.test(k) ? Number(k) - 1 : 'abcd'.indexOf(k);
   if (i >= 0 && i < q.choices.length && k.length === 1) { lesson.sel = q.choices[i]; sfx.tap(); renderLesson(); }
+  if (lesson.mode === 'placement' && (k === '5' || k === '?')) { lesson.sel = IDK; sfx.tap(); renderLesson(); }
   if (e.key === 'Enter' && lesson.sel != null) { e.preventDefault(); check(); }
 });
 

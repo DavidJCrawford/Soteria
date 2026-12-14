@@ -41,6 +41,33 @@ test('placement: missing most of a level stops there', async ({ page }) => {
   expect((await saved(page)).startUnit).toBe('u2');
 });
 
+test('placement: "I don\u2019t know" counts as a miss, with neutral feedback', async ({ page }) => {
+  await open(page, seed({ placementDone: false }));
+  await page.locator('.learn-place [data-act=placement]').click();
+  await page.locator('[data-m=go]').click();
+  await expect(page.locator('.choice.idk')).toHaveText('?I don\u2019t know');
+  await page.keyboard.press('5');
+  await expect(page.locator('.choice.idk')).toHaveClass(/sel/);
+  await page.locator('#check').click();
+  await expect(page.locator('.lesson-foot')).toHaveClass(/idk/);
+  await expect(page.locator('.fb-answer')).toBeVisible();
+  await page.locator('#cont').click();
+  for (let i = 1; i < 6; i++) {
+    await page.locator('.choice.idk').click();
+    await page.locator('#check').click();
+    await page.locator('#cont').click();
+  }
+  await expect(page.locator('.results')).toContainText('Foundations');
+  expect((await saved(page)).startUnit).toBe('u1');
+});
+
+test('only placement offers "I don\u2019t know"', async ({ page }) => {
+  await open(page, seed());
+  await page.locator('.upnext').click();
+  await page.locator('#begin').click();
+  await expect(page.locator('.choice')).toHaveCount(4);
+});
+
 test('a perfect skill lesson: brief, star, XP, credits, quest progress, history', async ({ page }) => {
   await open(page, seed());
   await page.locator('.upnext').click();
