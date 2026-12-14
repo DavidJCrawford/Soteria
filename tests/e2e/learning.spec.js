@@ -61,11 +61,16 @@ test('placement: "I don\u2019t know" counts as a miss, with neutral feedback', a
   expect((await saved(page)).startUnit).toBe('u1');
 });
 
-test('only placement offers "I don\u2019t know"', async ({ page }) => {
+test('lessons offer "I don\u2019t know" too, and the question comes back at the end', async ({ page }) => {
   await open(page, seed());
   await page.locator('.upnext').click();
   await page.locator('#begin').click();
-  await expect(page.locator('.choice')).toHaveCount(4);
+  await expect(page.locator('.choice')).toHaveCount(5);
+  await page.locator('.choice.idk').click();
+  await page.locator('#check').click();
+  await expect(page.locator('.lesson-foot')).toHaveClass(/idk/);
+  await page.locator('#cont').click();
+  await expect(page.locator('.lcount')).toHaveText('2 / 9');
 });
 
 test('a perfect skill lesson: brief, star, XP, credits, quest progress, history', async ({ page }) => {

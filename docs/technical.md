@@ -58,7 +58,7 @@ flowchart LR
 
 1. `startLesson(mode, arg)` builds the questions: `learn.buildLesson` (skill), `buildReview`, `buildMixed`, `placementBlock`, or `recall.drill`.
 2. A skill lesson opens on the **brief** (the skill's `brief`, `keys`, certifications, reading links and its brain note). Enter or Begin starts the questions.
-3. Each question is multiple choice. `check()` records first-try results per skill and per recall card. A missed question is re-asked at the end: the same card in a drill, a fresh question on the same skill in a lesson (at most four retries).
+3. Each question is multiple choice, with an "I don't know" option that scores as a miss. `check()` records first-try results per skill and per recall card. A missed question is re-asked at the end: the same card in a drill, a fresh question on the same skill in a lesson (at most four retries).
 4. `finish()` pays XP and credits, updates stars and review dates, ticks quests, rolls an insignia, claims milestone unlocks and shows the results.
 
 **Stars and difficulty.** A skill at *n* stars gets questions at difficulty *n+1* (1 recall, 2 application, 3 judgement), with two warm-up questions from the level below once it has a star. Scoring 80% earns the next star. Review dates follow 1, 3, 7, 14 and 30 days.

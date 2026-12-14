@@ -19,7 +19,8 @@ let tab = 'learn';
 let lesson = null;   // active lesson state
 
 const PRAISE = ['Correct.', 'Exactly right.', 'Well reasoned.', 'Spot on.', 'Clean answer.', 'Textbook.', 'Confirmed.', 'Ka pai.'];
-// Placement only: an honest "I don't know" scores as a miss, so a lucky guess can't place you too high.
+// Every question offers "I don't know". It scores as a miss (and comes back later in a lesson), so lucky
+// guesses don't inflate stars, review dates or placement.
 const IDK = '__idk__';
 const ENCOURAGE = ['Not quite. Here is the reasoning.', 'Close. Read why.', 'Not this time.', 'Worth another look.'];
 const CHEER = [
@@ -850,7 +851,7 @@ function renderLesson() {
     <div class="qtext">${q.prompt}</div>
     ${L.showHint && !fb ? `<div class="hint"><b>${ic('hint')} Hint</b> ${q.hint}</div>` : ''}
   </div>`;
-  const right = `<div class="qright"><div class="choices">${q.choices.map((c, i) => `<button class="choice ${L.sel === c ? 'sel' : ''} ${fb && c === q.answer ? 'right' : ''} ${fb && !ok && L.sel === c ? 'wrong' : ''}" data-choice="${h(c)}" ${fb ? 'tabindex="-1"' : ''}><span class="key-l">${'ABCD'[i]}</span><span class="choice-t">${c}</span></button>`).join('')}${L.mode === 'placement' ? `<button class="choice idk ${L.sel === IDK ? 'sel' : ''}" data-choice="${IDK}" ${fb ? 'tabindex="-1"' : ''}><span class="key-l">?</span><span class="choice-t">I don’t know</span></button>` : ''}</div></div>`;
+  const right = `<div class="qright"><div class="choices">${q.choices.map((c, i) => `<button class="choice ${L.sel === c ? 'sel' : ''} ${fb && c === q.answer ? 'right' : ''} ${fb && !ok && L.sel === c ? 'wrong' : ''}" data-choice="${h(c)}" ${fb ? 'tabindex="-1"' : ''}><span class="key-l">${'ABCD'[i]}</span><span class="choice-t">${c}</span></button>`).join('')}${`<button class="choice idk ${L.sel === IDK ? 'sel' : ''}" data-choice="${IDK}" ${fb ? 'tabindex="-1"' : ''}><span class="key-l">?</span><span class="choice-t">I don’t know</span></button>`}</div></div>`;
 
   const foot = fb
     ? `<div class="lesson-foot ${ok ? 'good' : idk ? 'idk' : 'bad'}"><div class="foot-in">
@@ -1070,7 +1071,7 @@ function blasterCard(L) {
     <button class="btn" id="blast">Play ${ic('play')}</button></div>`;
 }
 
-// Keyboard: 1-4 or A-D choose (5 or ? is "I don't know" in placement), Enter checks and continues.
+// Keyboard: 1-4 or A-D choose, 5 or ? is "I don't know", Enter checks and continues.
 document.addEventListener('keydown', (e) => {
   if (!lesson || lesson.phase === 'done' || document.querySelector('.arcade, .modal-back')) return;
   if (lesson.phase === 'brief') { if (e.key === 'Enter') begin(); return; }
@@ -1079,7 +1080,7 @@ document.addEventListener('keydown', (e) => {
   const k = e.key.toLowerCase();
   const i = /^[1-4]$/.test(k) ? Number(k) - 1 : 'abcd'.indexOf(k);
   if (i >= 0 && i < q.choices.length && k.length === 1) { lesson.sel = q.choices[i]; sfx.tap(); renderLesson(); }
-  if (lesson.mode === 'placement' && (k === '5' || k === '?')) { lesson.sel = IDK; sfx.tap(); renderLesson(); }
+  if (k === '5' || k === '?') { lesson.sel = IDK; sfx.tap(); renderLesson(); }
   if (e.key === 'Enter' && lesson.sel != null) { e.preventDefault(); check(); }
 });
 

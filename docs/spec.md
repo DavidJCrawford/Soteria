@@ -35,7 +35,7 @@ Each skill has at least 18 original questions, six at each difficulty. The Rapid
 ## Screens
 
 - **Learn.** Greeting, Up next, today's goal ring and three daily quests, then the curriculum by level and strand.
-- **Lesson.** Brief, then questions with a difficulty tag, optional hint, A–D options (keys 1–4 or A–D), and feedback with the reasoning.
+- **Lesson.** Brief, then questions with a difficulty tag, optional hint, A–D options (keys 1–4 or A–D) plus **I don't know** (key 5 or ?), and feedback with the reasoning. I don't know counts as a miss with calm feedback, so lucky guesses never earn stars or move placement; in lessons the question comes back at the end.
 - **Practise.** Rapid recall (unlocks Packet Storm), Review of due and weak skills, a Mixed challenge per level, and the placement check.
 - **Vault.** Insignia, case files, soundtracks and themes.
 - **Profile.** Rank, streak and accuracy, settings, backups, install, and links to the brain and source code.
