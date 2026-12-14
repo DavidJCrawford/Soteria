@@ -130,7 +130,7 @@ a:hover { color: var(--accent); }
   min-height: calc(68px + var(--safe-t)); background: var(--black); color: var(--on-black);
 }
 .brand { display: flex; align-items: center; gap: 12px; font-family: var(--serif); font-style: italic; font-size: 30px; font-weight: 400; letter-spacing: -0.01em; line-height: 1; }
-.brand .logo { width: 26px; height: 26px; color: var(--accent); }
+.brand .logo { width: 0.9em; height: 0.9em; color: var(--accent); transform: translateY(-0.12em); }   /* shield spans cap height to baseline */
 .pill { display: inline-flex; align-items: center; gap: 7px; padding: 6px 10px; border: 1px solid rgba(251, 250, 247, 0.18); font-family: var(--mono); font-size: 12.5px; letter-spacing: 0.08em; text-transform: uppercase; white-space: nowrap; color: var(--on-black-soft); }
 .pill b { color: var(--on-black); font-weight: 500; }
 .pill .ic { width: 15px; height: 15px; }
