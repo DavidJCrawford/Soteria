@@ -172,7 +172,7 @@ function renderWelcome() {
       <div class="welcome-mark">${ic('logo', 'logo-xl')}</div>
       <p class="eyebrow">Σωτηρία · safety, deliverance</p>
       <h1 class="display">Soteria</h1>
-      <p class="lede">A daily practice for becoming a world-class security practitioner. Five levels from foundations to expert, across every domain from governance to OT, mapped to the certifications that matter.</p>
+      <p class="lede">A daily practice for becoming a world-class security practitioner. Five levels from foundations to expert, across every domain from governance to OT.</p>
       ${device.isStandalone() && device.isIOS() ? `<div class="card safety moving">${ic('install', 'pf-icon')}<div class="grow"><h3>Moving from Safari?</h3><div class="muted small">Bring your progress with you: choose the Soteria backup you saved.</div></div><button class="btn sm" id="restore2">Restore</button></div>` : ''}
       <div class="card stack form">
         <label class="field-label" for="nm">What should I call you?</label>
